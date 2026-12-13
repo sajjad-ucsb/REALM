@@ -1,24 +1,63 @@
-<p align="center"><img src="logo.png" alt="" width="84"></p>
+<h1 align="center">
+  <img src="logo.png" width="72" alt=""><br>
+  REALM
+</h1>
 
-# REALM
+<p align="center">
+  <strong>Reliable Expertise-Aware Language Model Fine-Tuning from Noisy Annotations</strong>
+</p>
 
-**Reliable Expertise-Aware Language Model Fine-Tuning from Noisy Annotations**<br>
-Sajjad Ghiasvand, Mark Beliaev, Mahnoosh Alizadeh, and Ramtin Pedarsani<br>
-EMNLP 2026 · [Paper](https://arxiv.org/abs/2604.17289) · [Experiment settings and data sources](REPRODUCIBILITY.md)
+<p align="center">
+  Sajjad Ghiasvand · Mark Beliaev · Mahnoosh Alizadeh · Ramtin Pedarsani<br>
+  <sub>University of California, Santa Barbara</sub>
+</p>
 
-REALM learns how much to trust each annotator while fine-tuning Flan-T5. For a task with $K$ labels, the probability of an observed label $y$ from worker $i$ is
+<p align="center">
+  <a href="https://arxiv.org/abs/2604.17289"><img src="https://img.shields.io/badge/EMNLP-2026-6338B6?style=flat-square" alt="EMNLP 2026"></a>
+  <a href="https://arxiv.org/pdf/2604.17289"><img src="https://img.shields.io/badge/arXiv-2604.17289-B31B1B?style=flat-square" alt="Paper on arXiv"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Python-3.11-326B96?style=flat-square" alt="Python 3.11"></a>
+  <a href="requirements.txt"><img src="https://img.shields.io/badge/PyTorch-2.1.2-D64F32?style=flat-square" alt="PyTorch 2.1.2"></a>
+</p>
+
+<p align="center">
+  <a href="#results">Results</a> ·
+  <a href="#method">Method</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#experiments">Experiments</a> ·
+  <a href="REPRODUCIBILITY.md">Reproducibility</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+**How can a model learn which annotators to trust when each example has only one label?** REALM learns a reliability score for each annotator while fine-tuning Flan-T5. It uses annotator IDs during training and needs only the prompt and answer choices at inference.
+
+## Results
+
+On **WikiAttack, WikiToxicity and SentPolarity**, REALM beat the strongest applicable baseline in all 12 settings, by **2.9 percentage points** on average. On GoEmotions, where raters had similar reliability, the difference stayed within 0.4 points.
+
+![Table 1. REALM gains for Flan-T5 Base and Large under sparse and shared annotations. The largest gain is 7.7 percentage points on sparse WikiAttack with Base.](assets/crowd-results.svg)
+
+*Reported in [Table 1](https://arxiv.org/pdf/2604.17289#page=6), averaged over three seeds. Sparse uses one label per item. Shared keeps all available labels from the selected annotators.*
+
+Across five QA benchmarks with simulated annotations, REALM outperformed noisy fine-tuning in **152 of 162** single-task and joint settings, with an average gain of **5.0 percentage points**.
+
+## Method
+
+For a task with $K$ answer choices, REALM models an annotation from worker $i$ as a mixture of the model's prediction and a uniform guess.
 
 $$
-p(y \mid x,i) = \sigma(\omega_i)\,p_\theta(y \mid x) + \frac{1-\sigma(\omega_i)}{K}.
+p(y \mid x,i) = \underbrace{\beta_i\,p_\theta(y \mid x)}_{\text{model prediction}} + \underbrace{(1-\beta_i)\,\frac{1}{K}}_{\text{uniform guess}},
+\qquad \beta_i = \sigma(\omega_i).
 $$
 
-The model distribution is normalized over the task's answer tokens. Joint training learns a separate scalar for each worker and task. Inference uses only the prompt and answer choices.
+When $\beta_i$ is high, the worker's label has more influence on training. When it is close to zero, the label has little influence. In joint training, each worker gets a separate score for each task.
 
-This release covers the four crowdsourced datasets, five simulated QA benchmarks, and joint ARC, OpenBookQA and RiddleSense experiments. **Before comparing scores**, read the [protocol differences](REPRODUCIBILITY.md#which-protocol-to-use). The research scripts and paper differ in several settings, and the exact settings for every published cell are unavailable.
+[Loss implementation](realm/trainer.py) · [Annotation simulator](realm/data.py) · [Aggregation baselines](realm/aggregation.py)
 
 ## Quick start
 
-Use Python 3.11 on Linux. Run all commands from the repository root.
+### 1. Set up the environment
+
+Run these commands on Linux with Python 3.11. The default installation uses the CPU.
 
 ```bash
 git clone https://github.com/sajjad-ucsb/REALM.git
@@ -28,19 +67,31 @@ source .venv/bin/activate
 python -m pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 python -m pip check
-python -m unittest discover -s tests -v
 ```
 
-The tests train a tiny, randomly initialized T5 offline. For an NVIDIA GPU with a compatible driver, replace the CPU installation line with the following command and expose one GPU per training process.
+<details>
+<summary><strong>Using an NVIDIA GPU with CUDA 12.1</strong></summary>
+
+With a compatible driver, replace the CPU installation line above with these commands. Select one GPU per training process to preserve the effective batch size.
 
 ```bash
 python -m pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cu121
 export CUDA_VISIBLE_DEVICES=0
 ```
 
-### Try a paired run
+</details>
 
-Download OpenBookQA and run a short end-to-end check. The first training command downloads Flan-T5-small from Hugging Face. The sample limit and short budget are for testing.
+### 2. Check the installation
+
+The offline tests train a tiny, randomly initialized T5. They require no benchmark data or pretrained weights.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+### 3. Compare REALM and noisy SFT
+
+This short run downloads OpenBookQA and Flan-T5-small, then trains each method for 12 steps on the same 32 examples.
 
 ```bash
 python -m realm.prepare obqa
@@ -51,44 +102,97 @@ done
 python -m realm.summarize
 ```
 
-Each command writes a `metrics.json` under `results/<dataset>/<size>/<method>-<seed>-<hash>/`. Check that the summary has two rows and one pair. Repeating a completed configuration skips it. Use a different `--output` directory to start an independent rerun. Add `--save-model` to save the final model and tokenizer alongside the metrics.
+**What to expect** · In a fresh checkout, the summary shows two rows and one matched pair. This run checks the training pipeline. Use the full budgets below for benchmark comparisons.
 
-## Run experiments
+## Experiments
 
-Prepare only the datasets you need, or run `python -m realm.prepare all`. Raw files and prepared splits stay under `data/`. The downloader checks SHA-256 hashes before preprocessing and verifies the generated files. Use `python -m realm.prepare all --verify-only` to check an existing installation offline.
+> [!IMPORTANT]
+> The research scripts and paper differ in the learning-rate schedule, baseline loss and other settings. The default is `--protocol original`. Use `--protocol paper` for the settings described in the paper. Review the [protocol comparison](REPRODUCIBILITY.md#which-protocol-to-use) before comparing scores. Exact settings for every published run were unavailable.
+
+| Experiment | Dataset names | Paper |
+|---|---|---|
+| Real crowd labels | `wikiattack` · `wikitoxicity` · `crowdsp` · `goemotions` | Table 1 |
+| Simulated QA labels | `arc` · `obqa` · `piqa` · `pubmedqa` · `riddle` | Tables 2–3 |
+| Joint training | `multi` combines ARC, OpenBookQA and RiddleSense | Tables 4 and 15 |
+
+### Run a single comparison
+
+Choose a recipe below. Each one prepares its own data.
+
+<details open>
+<summary><strong>Real annotations</strong> · SentPolarity with shared labels</summary>
 
 ```bash
-# Simulated annotations, D1, uniform noise, sparse regime
-python -m realm.prepare arc obqa riddle
-python -m realm.train arc --method realm --size base --seed 40
-python -m realm.train arc --method noisy --size base --seed 40
-
-# Joint training with a 3 by 3 expertise matrix
-python -m realm.train multi --distribution D3 --noise asymmetric
-
-# Real crowd annotations, shared regime
 python -m realm.prepare crowdsp
 for method in realm noisy mv ds; do
   python -m realm.train crowdsp --regime shared --method "$method"
 done
 ```
 
-Use `--method oracle` for training on gold labels. Majority vote (`mv`) and Dawid–Skene (`ds`) require shared single-task data. See `python -m realm.train --help` for overrides or use `--dry-run` to inspect a resolved configuration without downloading weights.
+Majority vote (`mv`) and Dawid–Skene (`ds`) require shared single-task data. Use `--method oracle` to train on gold labels.
 
-### Reproduce a set of comparisons
+</details>
 
-`realm.grid` prints shell commands by default. Inspect the plan before using `--execute`, which runs jobs sequentially and stops on failure. Preparing the corresponding datasets is a separate step.
+<details>
+<summary><strong>Simulated annotations</strong> · ARC with one reliable worker and two noisy workers</summary>
 
 ```bash
-python -m realm.grid real                  # Table 1
-python -m realm.grid qa                    # Single-task QA comparisons and oracles
-python -m realm.grid multi                 # Tables 4 and 15
-python -m realm.grid obqa --size base      # One dataset and size
+python -m realm.prepare arc
+for method in realm noisy; do
+  python -m realm.train arc --method "$method" --size base --seed 40 \
+    --distribution D1 --noise uniform --regime sparse
+done
+```
+
+</details>
+
+<details>
+<summary><strong>Joint training</strong> · Three tasks with a 3 × 3 expertise matrix</summary>
+
+```bash
+python -m realm.prepare arc obqa riddle
+python -m realm.train multi --distribution D3 --noise asymmetric
+```
+
+</details>
+
+Use `python -m realm.train --help` to see all options. Add `--dry-run` to a training command to inspect its settings without downloading model weights.
+
+### Run a full grid
+
+The preparation command verifies SHA-256 hashes for both downloads and prepared splits. The grid commands **print the training plan** by default.
+
+```bash
+python -m realm.prepare all
+python -m realm.grid real
+python -m realm.grid qa
+python -m realm.grid multi
+```
+
+To run one dataset and model size, preview the commands and then add `--execute`. Jobs run sequentially and stop on failure.
+
+```bash
+python -m realm.grid obqa --size base
 python -m realm.grid obqa --size base --execute
 python -m realm.summarize results > summary.csv
 ```
 
-The CSV reports the seed count, mean accuracy and population standard deviation in percent. REALM rows include the mean difference from noisy SFT in percentage points on matched seeds. The paired two-sided t-test requires at least three pairs and nonconstant differences. Joint runs report both per-task scores and an example-weighted overall accuracy. See [reproduction notes](REPRODUCIBILITY.md) for ablations, data splits and limitations.
+<details>
+<summary><strong>Output files, reruns and paired statistics</strong></summary>
+
+| Path | Contents |
+|---|---|
+| `data/<dataset>/` | Raw downloads and prepared splits. Run `python -m realm.prepare all --verify-only` to check all nine datasets offline. |
+| `results/<dataset>/<size>/<method>-<seed>-<hash>/metrics.json` | Run settings, evaluation history, final accuracy and learned expertise for REALM. |
+| `summary.csv` | Seed counts, mean accuracy, population standard deviation and paired comparisons. |
+
+Completed configurations are skipped. Choose another `--output` directory for an independent rerun. Add `--save-model` to keep the final model and tokenizer beside the metrics.
+
+REALM rows report the mean difference from noisy SFT in percentage points on matched seeds. The paired two-sided t-test requires at least three pairs with nonconstant differences. Joint runs report per-task scores and an example-weighted overall accuracy.
+
+</details>
+
+See the [reproduction guide](REPRODUCIBILITY.md) for data sources, splits, training budgets and ablations.
 
 ## Citation
 
