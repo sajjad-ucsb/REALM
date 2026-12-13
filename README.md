@@ -96,7 +96,7 @@ This short run downloads OpenBookQA and Flan-T5-small, then trains each method f
 ```bash
 python -m realm.prepare obqa
 for method in realm noisy; do
-  OMP_NUM_THREADS=3 python -m realm.train obqa --size small --method "$method" \
+  OMP_NUM_THREADS=3 python -m realm.train obqa --protocol paper --size small --method "$method" \
     --steps 12 --eval-steps 6 --batch-size 4 --grad-steps 1 --limit 32
 done
 python -m realm.summarize
@@ -105,9 +105,6 @@ python -m realm.summarize
 **What to expect** · In a fresh checkout, the summary shows two rows and one matched pair. This run checks the training pipeline. Use the full budgets below for benchmark comparisons.
 
 ## Experiments
-
-> [!IMPORTANT]
-> The research scripts and paper differ in the learning-rate schedule, baseline loss and other settings. The default is `--protocol original`. Use `--protocol paper` for the settings described in the paper. Review the [protocol comparison](REPRODUCIBILITY.md#which-protocol-to-use) before comparing scores. Exact settings for every published run were unavailable.
 
 | Experiment | Dataset names | Paper |
 |---|---|---|
@@ -125,7 +122,7 @@ Choose a recipe below. Each one prepares its own data.
 ```bash
 python -m realm.prepare crowdsp
 for method in realm noisy mv ds; do
-  python -m realm.train crowdsp --regime shared --method "$method"
+  python -m realm.train crowdsp --protocol paper --regime shared --method "$method"
 done
 ```
 
@@ -139,7 +136,7 @@ Majority vote (`mv`) and Dawid–Skene (`ds`) require shared single-task data. U
 ```bash
 python -m realm.prepare arc
 for method in realm noisy; do
-  python -m realm.train arc --method "$method" --size base --seed 40 \
+  python -m realm.train arc --protocol paper --method "$method" --size base --seed 40 \
     --distribution D1 --noise uniform --regime sparse
 done
 ```
@@ -151,7 +148,7 @@ done
 
 ```bash
 python -m realm.prepare arc obqa riddle
-python -m realm.train multi --distribution D3 --noise asymmetric
+python -m realm.train multi --protocol paper --distribution D3 --noise asymmetric
 ```
 
 </details>
@@ -164,16 +161,16 @@ The preparation command verifies SHA-256 hashes for both downloads and prepared 
 
 ```bash
 python -m realm.prepare all
-python -m realm.grid real
-python -m realm.grid qa
-python -m realm.grid multi
+python -m realm.grid real --protocol paper
+python -m realm.grid qa --protocol paper
+python -m realm.grid multi --protocol paper
 ```
 
 To run one dataset and model size, preview the commands and then add `--execute`. Jobs run sequentially and stop on failure.
 
 ```bash
-python -m realm.grid obqa --size base
-python -m realm.grid obqa --size base --execute
+python -m realm.grid obqa --protocol paper --size base
+python -m realm.grid obqa --protocol paper --size base --execute
 python -m realm.summarize results > summary.csv
 ```
 
@@ -192,7 +189,7 @@ REALM rows report the mean difference from noisy SFT in percentage points on mat
 
 </details>
 
-See the [reproduction guide](REPRODUCIBILITY.md) for data sources, splits, training budgets and ablations.
+See the [reproduction guide](REPRODUCIBILITY.md) for commands by paper table, training budgets and ablations.
 
 ## Citation
 
