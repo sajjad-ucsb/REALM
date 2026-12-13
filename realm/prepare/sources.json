@@ -1,0 +1,108 @@
+{
+  "arc": {
+    "train.parquet": {
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/train-00000-of-00001.parquet",
+      "sha256": "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb"
+    },
+    "test.parquet": {
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/test-00000-of-00001.parquet",
+      "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9"
+    },
+    "validation.parquet": {
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/validation-00000-of-00001.parquet",
+      "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05"
+    }
+  },
+  "obqa": {
+    "obqa.zip": {
+      "url": "https://ai2-public-datasets.s3.amazonaws.com/open-book-qa/OpenBookQA-V1-Sep2018.zip",
+      "sha256": "82368cf05df2e3b309c17d162e10b888b4d768fad6e171e0a041954c8553be46"
+    }
+  },
+  "piqa": {
+    "piqa.zip": {
+      "url": "https://storage.googleapis.com/ai2-mosaic/public/physicaliqa/physicaliqa-train-dev.zip",
+      "sha256": "54d32a04f59a7e354396f321723c8d7ec35cc6b08506563d8d1ffcc15ce98ddd"
+    }
+  },
+  "pubmedqa": {
+    "pubmedqa.json": {
+      "url": "https://raw.githubusercontent.com/pubmedqa/pubmedqa/1f00b98d5cc626844bf8c4ca513b6e62c40071ec/data/ori_pqal.json",
+      "sha256": "8b3276be8942ebbd77f3ddcda12c1749bf0e490045a736fd8438ee40cf37a41d"
+    }
+  },
+  "riddle": {
+    "rs_train.jsonl": {
+      "url": "https://inklab.usc.edu/RiddleSense/riddlesense_dataset/rs_train.jsonl",
+      "sha256": "d82423612b706aace65f2ee5f1f0f2b71e2f6ea27102a74864a2f9dfada2fe1f"
+    },
+    "rs_dev.jsonl": {
+      "url": "https://inklab.usc.edu/RiddleSense/riddlesense_dataset/rs_dev.jsonl",
+      "sha256": "6680e5998bdbe65d85b02f620e64c365c52830ee5bfeb4d82c9e2a7cf4675365"
+    }
+  },
+  "crowdsp": {
+    "mturk_answers.csv": {
+      "url": "https://raw.githubusercontent.com/junchenzhi/Logic-LNCL/91c5cff4603f3392f071dd121265ce62af651fb7/sentiment/data/mturk_answers.csv",
+      "sha256": "6a0d874bce1a97476b8e9b69dab97926a48829f5945d36850b39d4de914b084a"
+    },
+    "test_answer.csv": {
+      "url": "https://raw.githubusercontent.com/junchenzhi/Logic-LNCL/91c5cff4603f3392f071dd121265ce62af651fb7/sentiment/data/test_answer.csv",
+      "sha256": "b1b8b32148a6ed0fc9402249cc89117c32737291e2b377f87f5d96f79be6eb1e"
+    }
+  },
+  "wikiattack": {
+    "attack_annotated_comments.tsv": {
+      "url": "https://ndownloader.figshare.com/files/7554634",
+      "sha256": "35348ef473842424f78bee54e83125064eddfbc250ebe49b4258a462a2509126"
+    },
+    "attack_annotations.tsv": {
+      "url": "https://ndownloader.figshare.com/files/7554637",
+      "sha256": "eb97decf252083d359273fe358d7b212614ead2119310c10601fd575fb91b5cf"
+    }
+  },
+  "wikitoxicity": {
+    "toxicity_annotated_comments.tsv": {
+      "url": "https://ndownloader.figshare.com/files/7394542",
+      "sha256": "a4327cef5932459852599f281a4f3908f50d98117608f0c1473aa989e2bcf362"
+    },
+    "toxicity_annotations.tsv": {
+      "url": "https://ndownloader.figshare.com/files/7394539",
+      "sha256": "ebef1ada7564f465cdb53bfbbe4789c2c185a662404860972ba3a9db097e3397"
+    }
+  },
+  "goemotions": {
+    "raw/goemotions_1.csv": {
+      "url": "https://storage.googleapis.com/gresearch/goemotions/data/full_dataset/goemotions_1.csv",
+      "sha256": "cac049036bad5d68d1081f72b65f2cc51e4df82af05e3e22cfa747051cac1af3"
+    },
+    "raw/goemotions_2.csv": {
+      "url": "https://storage.googleapis.com/gresearch/goemotions/data/full_dataset/goemotions_2.csv",
+      "sha256": "f699ecc5aa425c1720c1d02475f1e41815244b680bd75b282eb770d2c76cd84d"
+    },
+    "raw/goemotions_3.csv": {
+      "url": "https://storage.googleapis.com/gresearch/goemotions/data/full_dataset/goemotions_3.csv",
+      "sha256": "467f1e7191af00f2e76cc7f425885c2dc304bea8aff284b10e8c460d22f2e1af"
+    },
+    "official/train.tsv": {
+      "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/train.tsv",
+      "sha256": "1c254a142be5c00e80d819b9ae1bbd36d94b2eeb8f4b1271846508d57e57d9c5"
+    },
+    "official/dev.tsv": {
+      "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/dev.tsv",
+      "sha256": "575489c079c9de1097062a01738f998590d6b7ead66dd1c9fd1d2ba01fd8bc62"
+    },
+    "official/test.tsv": {
+      "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/test.tsv",
+      "sha256": "0587b2dd8b27b97352adbfc3fb083d46005c8946657fdc2b1ca8b1cc7f1f8be4"
+    },
+    "official/emotions.txt": {
+      "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/emotions.txt",
+      "sha256": "45c3ef86782d2a4d7fedcd6d8c111aa0d0e94720689bd164fac94fefb4495a89"
+    },
+    "official/ekman_mapping.json": {
+      "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/ekman_mapping.json",
+      "sha256": "d6b1fea382917c1685c42e1324a0344106be9390f52a3850ce032656d103a328"
+    }
+  }
+}
